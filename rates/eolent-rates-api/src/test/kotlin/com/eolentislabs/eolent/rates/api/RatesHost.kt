@@ -57,6 +57,10 @@ class Reply(
 object FakeSources {
     private val CNB_DATE = DateTimeFormatter.ofPattern("dd.MM.uuuu")
 
+    const val CNB_PATH =
+        "/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/daily.txt"
+    const val ECB_PATH = "/stats/eurofxref/eurofxref-daily.xml"
+
     /** Every request, as path and query. */
     val calls = CopyOnWriteArrayList<String>()
 
@@ -73,8 +77,8 @@ object FakeSources {
                 calls += uri.path + (uri.query?.let { "?$it" } ?: "")
                 val reply =
                     when (uri.path) {
-                        "/cnb/daily.txt" -> cnb(LocalDate.parse(uri.query.removePrefix("date="), CNB_DATE))
-                        "/ecb/eurofxref-daily.xml" -> ecb()
+                        "/cnb$CNB_PATH" -> cnb(LocalDate.parse(uri.query.removePrefix("date="), CNB_DATE))
+                        "/ecb$ECB_PATH" -> ecb()
                         else -> Reply("", NOT_FOUND)
                     }
                 Thread.sleep(reply.delayMillis)

@@ -17,10 +17,13 @@ public data class ExchangeRateOnDate(
 
 /** What other modules may ask the Rates module (hub docs/prd/rates.md, Q3). They never read its tables. */
 public interface ExchangeRates {
-    /** The last rate of [currency] from [source] published on or before [date] in the current tenant, or null. */
+    /**
+     * The last rate of [currency] published on or before [date] in the current tenant, or null. Without a [source]
+     * (`cnb` or `ecb`) the first source of the tenant's `Rates.Sources` answers.
+     */
     public fun onDate(
-        source: String,
-        currency: String,
         date: LocalDate,
+        currency: String,
+        source: String? = null,
     ): ExchangeRateOnDate?
 }

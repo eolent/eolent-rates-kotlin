@@ -10,6 +10,8 @@ import java.util.Locale
 /** Reading the rates of the current tenant (Q1 to Q3). */
 public class RateReader(
     private val store: ExchangeRateStore,
+    /** The tenant's `Rates.Sources`, as stored. */
+    private val selected: () -> String,
 ) : ExchangeRates {
     public fun list(
         filter: RateFilter,
@@ -20,19 +22,26 @@ public class RateReader(
 
     public fun count(filter: RateFilter): Long = store.count(filter)
 
-    /** The last rate published on or before [date], never a guess. */
+    /**
+     * The last rate published on or before [date], never a guess. Without a [source] the first source of the tenant
+     * answers; a tenant that uses none has no answer.
+     */
     public fun last(
-        source: Source,
         currency: String,
         date: LocalDate,
-    ): ExchangeRate? = store.lastOnOrBefore(source, currency, date)
+        source: Source?,
+    ): ExchangeRate? {
+        val from = source ?: selectedSources(selected()).firstOrNull() ?: return null
+        return store.lastOnOrBefore(from, currency.uppercase(Locale.ROOT), date)
+    }
 
     override fun onDate(
-        source: String,
-        currency: String,
         date: LocalDate,
+        currency: String,
+        source: String?,
     ): ExchangeRateOnDate? {
-        val rate = Source.fromId(source)?.let { last(it, currency.uppercase(Locale.ROOT), date) } ?: return null
+        val asked = source?.let { Source.fromId(it) ?: return null }
+        val rate = last(currency, date, asked) ?: return null
         return ExchangeRateOnDate(rate.date, rate.source.id, rate.currency, rate.amount, rate.rate)
     }
 }

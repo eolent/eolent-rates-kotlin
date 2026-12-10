@@ -17,6 +17,7 @@ import com.eolentislabs.eolent.rates.application.FetchedFiles
 import com.eolentislabs.eolent.rates.application.RateLoader
 import com.eolentislabs.eolent.rates.application.RateReader
 import com.eolentislabs.eolent.rates.application.RateSource
+import com.eolentislabs.eolent.rates.application.SOURCES_SETTING
 import com.eolentislabs.eolent.rates.domain.Source
 import com.eolentislabs.eolent.rates.domain.TargetDays
 import com.eolentislabs.eolent.rates.infrastructure.CnbRateSource
@@ -120,14 +121,17 @@ public class RatesAutoConfiguration {
             ids,
             clock.getIfAvailable { Clock.systemUTC() },
             audit.ifAvailable,
-            { settings.string(RateLoader.SOURCES_SETTING) },
+            { settings.string(SOURCES_SETTING) },
             { source, date -> calendars.isWorkingDay(source.calendar, date) },
         )
     }
 
     @Bean
     @ConditionalOnMissingBean
-    public fun eolentRateReader(store: ExchangeRateStore): RateReader = RateReader(store)
+    public fun eolentRateReader(
+        store: ExchangeRateStore,
+        settings: Settings,
+    ): RateReader = RateReader(store) { settings.string(SOURCES_SETTING) }
 
     @Bean
     public fun eolentRatesCnbLoad(loader: RateLoader): JobRegistration = load("Rates.Cnb.Load", Source.CNB, loader)

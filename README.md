@@ -12,8 +12,8 @@ Add `com.eolentislabs.eolent:eolent-rates` to a Spring Boot application of Eolen
 
 | | |
 |---|---|
-| Operations | `GET /api/v1/exchange-rates` (`filter[date]`, `filter[source]`, `filter[currency]`, newest first); `GET /api/v1/exchange-rates/on/{date}?currency=EUR&source=cnb` (the last rate published on or before the day) |
-| Contracts | `ExchangeRates.onDate(source, currency, date)` in `eolent-rates-contracts` |
+| Operations | `GET /api/v1/exchange-rates` (`filter[date]`, `filter[source]`, `filter[currency]`, newest first); `GET /api/v1/exchange-rates/on/{date}?currency=EUR&source=cnb` (the last rate published on or before the day; without `source`, the first of the tenant's sources) |
+| Contracts | `ExchangeRates.onDate(date, currency, source)` in `eolent-rates-contracts` |
 | Permissions | `Rates.Rates.Read`, `Rates.Jobs.Run` |
 | Jobs | `Rates.Cnb.Load` (15:00 Prague, Czech working days), `Rates.Ecb.Load` (16:30 Berlin, TARGET days), both per tenant, 8 attempts |
 | Settings | `Rates.Sources` (tenant, `cnb` by default; `cnb,ecb`), `Rates.Cnb.BaseAddress`, `Rates.Ecb.BaseAddress` (deployment) |

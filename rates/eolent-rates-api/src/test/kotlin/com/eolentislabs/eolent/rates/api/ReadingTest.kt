@@ -104,7 +104,14 @@ class ReadingTest
             assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=XXX&source=cnb").status)
             val missing = get("/api/v1/exchange-rates/on/tomorrow")
             assertEquals(400, missing.status)
-            assertEquals(listOf("date", "currency", "source"), missing.parameters)
+            assertEquals(listOf("date", "currency"), missing.parameters)
+            assertEquals(400, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR&source=boe").status)
+            // Without a source the first source of the tenant answers; a tenant that uses none has no answer.
+            assertEquals("cnb", get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").body["source"])
+            sources(Principals.TENANT_A, "ecb,cnb")
+            assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
+            sources(Principals.TENANT_A, "")
+            assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
         }
 
         @Test
@@ -112,11 +119,13 @@ class ReadingTest
         fun `another module asks the same question through the contracts`() {
             cnb("2026-12-04")
             TenantContext.inTenant(Principals.TENANT_A) {
-                val rate = rates.onDate("cnb", "eur", LocalDate.parse("2026-12-07"))!!
+                val rate = rates.onDate(LocalDate.parse("2026-12-07"), "eur", "cnb")!!
                 assertEquals(LocalDate.parse("2026-12-04"), rate.date)
                 assertEquals(0, BigDecimal("24.400").compareTo(rate.rate))
-                assertNull(rates.onDate("cnb", "EUR", LocalDate.parse("2026-12-01")))
-                assertNull(rates.onDate("boe", "EUR", LocalDate.parse("2026-12-07")))
+                assertNull(rates.onDate(LocalDate.parse("2026-12-01"), "EUR", "cnb"))
+                assertNull(rates.onDate(LocalDate.parse("2026-12-07"), "EUR", "boe"))
+                // Without a source the first of the tenant's answers: cnb by default.
+                assertEquals("cnb", rates.onDate(LocalDate.parse("2026-12-07"), "EUR")!!.source)
             }
         }
     }

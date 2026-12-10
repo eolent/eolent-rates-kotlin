@@ -48,7 +48,7 @@ public class RateLoader(
         source: Source,
         date: LocalDate,
     ): Int {
-        if (source !in selectedSources()) return 0
+        if (source !in selectedSources(selected())) return 0
         val provider = checkNotNull(sources[source]) { "No client for the source ${source.id}." }
         val list = provider.parse(body(provider, date))
         if (list.date != date) {
@@ -58,17 +58,6 @@ public class RateLoader(
         }
         return unit.run { outbox -> upsert(outbox, source, list) }
     }
-
-    private fun selectedSources(): Set<Source> =
-        selected()
-            .split(',')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .map { id ->
-                checkNotNull(Source.fromId(id)) {
-                    "$SOURCES_SETTING names an unknown source \"$id\"; the sources are ${Source.entries.joinToString { it.id }}."
-                }
-            }.toSet()
 
     private fun body(
         provider: RateSource,
@@ -145,9 +134,7 @@ public class RateLoader(
             .put("rate", rate.rate.stripTrailingZeros())
             .put("createdAt", rate.createdAt.toString())
 
-    public companion object {
-        /** The setting that says which sources a tenant uses (S1). */
-        public const val SOURCES_SETTING: String = "Rates.Sources"
+    private companion object {
         private const val MODULE = "rates"
         private const val ENTITY = "ExchangeRate"
         private const val LOCKS = 16

@@ -126,7 +126,7 @@ class LoadingTest
         fun `two tenants' runs of a published day cause one call`() {
             cnb("2026-12-04", Principals.TENANT_A)
             cnb("2026-12-04", Principals.TENANT_B)
-            assertEquals(listOf("/cnb/daily.txt?date=04.12.2026"), FakeSources.calls.toList())
+            assertEquals(listOf("/cnb${FakeSources.CNB_PATH}?date=04.12.2026"), FakeSources.calls.toList())
             assertEquals(2 * CNB_CURRENCIES, rows())
         }
 
@@ -207,7 +207,7 @@ class LoadingTest
             sources(Principals.TENANT_A, "cnb,ecb")
             cnb("2026-12-04")
             ecb("2026-12-09")
-            assertEquals(listOf("/cnb/daily.txt?date=04.12.2026", "/ecb/eurofxref-daily.xml"), FakeSources.calls.toList())
+            assertEquals(listOf("/cnb${FakeSources.CNB_PATH}?date=04.12.2026", "/ecb${FakeSources.ECB_PATH}"), FakeSources.calls.toList())
         }
 
         // A loader with a client of its own, so failures here never open the circuit of the application's client.

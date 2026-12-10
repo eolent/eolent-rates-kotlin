@@ -30,13 +30,16 @@ private fun RestClient.file(
     return body.toString(Charsets.UTF_8)
 }
 
+private const val CNB_PATH =
+    "/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/daily.txt"
+
 /** The Czech National Bank's list of a day: `daily.txt?date=DD.MM.YYYY` under the base address of the client. */
 public class CnbRateSource(
     private val client: RestClient,
 ) : RateSource {
     override val source: Source = Source.CNB
 
-    override fun fetch(date: LocalDate): String = client.file(source, "/daily.txt?date={date}", DATE.format(date))
+    override fun fetch(date: LocalDate): String = client.file(source, "$CNB_PATH?date={date}", DATE.format(date))
 
     override fun parse(body: String): PublishedList = CnbList.parse(body)
 
@@ -51,7 +54,7 @@ public class EcbRateSource(
 ) : RateSource {
     override val source: Source = Source.ECB
 
-    override fun fetch(date: LocalDate): String = client.file(source, "/eurofxref-daily.xml")
+    override fun fetch(date: LocalDate): String = client.file(source, "/stats/eurofxref/eurofxref-daily.xml")
 
     override fun parse(body: String): PublishedList = EcbList.parse(body)
 }

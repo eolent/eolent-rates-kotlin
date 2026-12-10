@@ -16,19 +16,13 @@ class LiveSourcesTest {
     @Test
     fun `the CNB's list is read`() {
         val source =
-            CnbRateSource(
-                clients.client("cnb-live") {
-                    baseUrl =
-                        "https://www.cnb.cz/en/financial-markets/foreign-exchange-market/" +
-                        "central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing"
-                },
-            )
+            CnbRateSource(clients.client("cnb-live") { baseUrl = "https://www.cnb.cz/" })
         assertTrue(source.parse(source.fetch(LocalDate.now(source.source.zone))).rates.any { it.currency == "EUR" })
     }
 
     @Test
     fun `the ECB's list is read`() {
-        val source = EcbRateSource(clients.client("ecb-live") { baseUrl = "https://www.ecb.europa.eu/stats/eurofxref" })
+        val source = EcbRateSource(clients.client("ecb-live") { baseUrl = "https://www.ecb.europa.eu/" })
         assertTrue(source.parse(source.fetch(LocalDate.now(source.source.zone))).rates.any { it.currency == "USD" })
     }
 }
