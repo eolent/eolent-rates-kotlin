@@ -110,11 +110,13 @@ class ReadingTest
             assertEquals("cnb", get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").body["source"])
             sources(Principals.TENANT_A, "ecb,cnb")
             assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
-            // A mistyped id fails the loads; a read passes it over.
-            sources(Principals.TENANT_A, "boe,cnb")
-            assertEquals("cnb", get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").body["source"])
-            sources(Principals.TENANT_A, "boe")
-            assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
+            // A setting with an unknown id gives no default source: not found, not a server error. Naming one still works.
+            for (value in listOf("boe,cnb", "cnb,boe", "boe")) {
+                sources(Principals.TENANT_A, value)
+                assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status, value)
+                assertEquals(200, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR&source=cnb").status, value)
+                TenantContext.inTenant(Principals.TENANT_A) { assertNull(rates.onDate(LocalDate.parse("2026-12-06"), "EUR")) }
+            }
             sources(Principals.TENANT_A, "")
             assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
         }

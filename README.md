@@ -24,7 +24,8 @@ The rates are the sources' own: show the source with them ("Source: the CNB"; "S
 ## Limits
 
 - A load reads the day's list only: no history is filled in.
-- An unknown id in `Rates.Sources` is refused by the load (the run fails and names it), not when the setting is written, because the kernel has no check of a setting's value: after changing it, look at the next run on the jobs screen. A read without `source` passes the unknown id over.
+- A correction a source makes to an already published list is not picked up (PRD section 8): the file of a day is fetched once and kept, and no rate is entered or corrected by hand.
+- An unknown id in `Rates.Sources` is refused by the load (the run fails and names it), not when the setting is written, because the kernel has no check of a setting's value: after changing it, look at the next run on the jobs screen. Until it is fixed, a rate on a date asked without `source` is not found.
 - The files kept in `rates_fetched_files` are not pruned yet: the table grows by a few kilobytes per source and publication day. The rates are copied into the tenants' tables, so an operator may delete old rows.
 - "Fetched once" holds within one application instance; instances that fetch at the same moment make one call each.
 

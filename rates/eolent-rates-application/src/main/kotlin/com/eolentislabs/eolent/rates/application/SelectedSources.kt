@@ -15,5 +15,11 @@ public fun selectedSources(value: String): List<Source> =
         }
     }
 
-/** The first source a comma-separated list names, or null when it names none. */
-public fun defaultSource(value: String): Source? = ids(value).firstNotNullOfOrNull(Source::fromId)
+/**
+ * The source that answers when a reader names none: the first of the list. Null when the list names none or holds an
+ * unknown id: a read answers "no rate" then, never a guess and never a server error.
+ */
+public fun defaultSource(value: String): Source? {
+    val sources = ids(value).map(Source::fromId)
+    return if (sources.any { it == null }) null else sources.firstOrNull()
+}

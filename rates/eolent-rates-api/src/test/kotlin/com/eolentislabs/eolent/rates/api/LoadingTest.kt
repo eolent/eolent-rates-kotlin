@@ -81,6 +81,22 @@ class LoadingTest
         }
 
         @Test
+        @Trait("requirement", "L3")
+        @Trait("requirement", "L7")
+        fun `a correction of a list that was already published is not picked up`() {
+            cnb("2026-12-04")
+            val changes = audited()
+            FakeSources.cnb = { Reply(recorded("cnb/2026-12-04.txt").replace("|EUR|24.400", "|EUR|99.999")) }
+            cnb("2026-12-04")
+            cnb("2026-12-04", Principals.TENANT_B)
+            // The kept file answers every later run, in every tenant (hub docs/prd/rates.md section 8).
+            assertEquals(1, FakeSources.calls.size)
+            val euro = "select count(*) from rates_exchange_rate where currency = 'EUR' and rate = 24.4"
+            assertEquals(2, jdbc.queryForObject(euro, Int::class.java))
+            assertEquals(changes + CNB_CURRENCIES, audited())
+        }
+
+        @Test
         @Trait("requirement", "L4")
         fun `a holiday answers the previous list, loads nothing and succeeds`() {
             FakeSources.cnb = { Reply(recorded("cnb/2026-11-16.txt")) }

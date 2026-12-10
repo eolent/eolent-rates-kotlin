@@ -24,8 +24,7 @@ public class RateReader(
 
     /**
      * The last rate published on or before [date], never a guess. Without a [source] the first source of the tenant
-     * answers; a tenant that uses none has no answer. An id that is no source is passed over here: the load refuses it
-     * (S1), and a mistake in a setting is no reason for a read to fail.
+     * answers. A tenant whose setting lists no source, or holds an unknown id, has no answer then.
      */
     public fun last(
         currency: String,

@@ -19,7 +19,8 @@ public data class ExchangeRateOnDate(
 public interface ExchangeRates {
     /**
      * The last rate of [currency] published on or before [date] in the current tenant, or null. Without a [source]
-     * (`cnb` or `ecb`) the first source of the tenant's `Rates.Sources` answers.
+     * (`cnb` or `ecb`) the first source of the tenant's `Rates.Sources` answers; null when that setting lists no source or
+     * holds an unknown id.
      */
     public fun onDate(
         date: LocalDate,
