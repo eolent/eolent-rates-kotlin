@@ -47,3 +47,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: The tests that need a database (Docker, Testcontainers)
         run: ./gradlew :rates:eolent-rates-api:test -Peolent.db=${{ matrix.database }}
+
+  requirements:
+    name: requirements
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      # Every requirement of the hub's PRD has a test tagged with it (@Trait("requirement", "L3")), except the screen's
+      # (U1, U2, U3), which the browser tests of eolent-rates-react prove. The PRD and the script are those of the hub's
+      # commit in hub-ref.txt.
+      - name: Check the requirement tags against the hub's PRD
+        run: |
+          ref=$(tr -d '[:space:]' < hub-ref.txt)
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "hub-ref.txt must hold the 40 character commit of eolent/eolent."; exit 1; }
+          git init -q hub
+          git -C hub fetch -q --depth 1 https://github.com/eolent/eolent.git "$ref"
+          git -C hub checkout -q FETCH_HEAD
+          node hub/scripts/requirements-check.mjs hub/docs/prd/rates.md rates --module rates --fail-on-missing --allow-missing U1,U2,U3

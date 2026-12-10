@@ -30,8 +30,6 @@ dependencies {
 }
 
 tasks.test {
-    // One database per run, like the kernel's data contracts: -Peolent.db=postgres:18 (or mysql:9.7, ...).
-    systemProperty("eolent.db", providers.gradleProperty("eolent.db").getOrElse("postgres:18"))
     // The check against the real sources, for a maintainer only: -Peolent.live=true. CI never sets it.
     systemProperty("eolent.live", providers.gradleProperty("eolent.live").getOrElse("false"))
 }

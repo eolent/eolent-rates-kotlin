@@ -19,6 +19,10 @@ rates/eolent-rates-domain, -contracts, -application, -infrastructure, -api, eole
 
 Layer rules (checked by `ArchitectureTest`): the domain and the contracts import no framework; the application layer imports no Spring, JPA, JDBC or web type (Jackson trees are allowed there on purpose: the kernel's audit change sets are computed from them); the infrastructure layer does not use the api layer; projects depend only inwards.
 
+## Tests
+
+Each test of a PRD requirement is tagged `@Trait("requirement", "L3")`; CI runs the hub's `scripts/requirements-check.mjs` at the commit in `hub-ref.txt`. The sources' answers are recorded files (`rates/eolent-rates-api/src/test/resources/recorded`): no test calls a bank.
+
 ## Versions
 
 - One version for every artifact (`version` in `gradle.properties`), and the `version` of the module manifest equals it (`checkManifestVersions`).
