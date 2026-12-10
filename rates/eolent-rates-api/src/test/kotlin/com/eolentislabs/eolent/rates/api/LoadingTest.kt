@@ -132,8 +132,9 @@ class LoadingTest
 
         @Test
         @Trait("requirement", "L7")
-        fun `two instances that fetch at the same moment do not fail`() {
-            // Both are held in the source until the other is there too, so both insert.
+        fun `two instances that fetch at the same moment both insert the file, and neither fails`() {
+            // Two loaders stand for two instances: the lock of a loader holds within one instance only, so across instances
+            // the table's primary key decides. Both are held in the source until the other is there too, so both insert.
             val both = CyclicBarrier(2)
             FakeSources.cnb = {
                 both.await(1, TimeUnit.SECONDS)

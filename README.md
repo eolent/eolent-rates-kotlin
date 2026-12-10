@@ -26,6 +26,7 @@ The rates are the sources' own: show the source with them ("Source: the CNB"; "S
 - A load reads the day's list only: no history is filled in.
 - An unknown id in `Rates.Sources` is refused by the load (the run fails and names it), not when the setting is written: the kernel has no check of a setting's value.
 - The files kept in `rates_fetched_files` are not pruned yet.
+- "Fetched once" holds within one application instance; instances that fetch at the same moment make one call each.
 
 ## Status
 

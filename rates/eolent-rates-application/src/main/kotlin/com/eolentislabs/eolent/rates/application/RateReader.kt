@@ -24,14 +24,15 @@ public class RateReader(
 
     /**
      * The last rate published on or before [date], never a guess. Without a [source] the first source of the tenant
-     * answers; a tenant that uses none has no answer.
+     * answers; a tenant that uses none has no answer. An id that is no source is passed over here: the load refuses it
+     * (S1), and a mistake in a setting is no reason for a read to fail.
      */
     public fun last(
         currency: String,
         date: LocalDate,
         source: Source?,
     ): ExchangeRate? {
-        val from = source ?: selectedSources(selected()).firstOrNull() ?: return null
+        val from = source ?: defaultSource(selected()) ?: return null
         return store.lastOnOrBefore(from, currency.uppercase(Locale.ROOT), date)
     }
 

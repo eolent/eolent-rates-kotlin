@@ -110,6 +110,11 @@ class ReadingTest
             assertEquals("cnb", get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").body["source"])
             sources(Principals.TENANT_A, "ecb,cnb")
             assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
+            // A mistyped id fails the loads; a read passes it over.
+            sources(Principals.TENANT_A, "boe,cnb")
+            assertEquals("cnb", get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").body["source"])
+            sources(Principals.TENANT_A, "boe")
+            assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
             sources(Principals.TENANT_A, "")
             assertEquals(404, get("/api/v1/exchange-rates/on/2026-12-06?currency=EUR").status)
         }

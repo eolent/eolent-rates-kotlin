@@ -81,7 +81,8 @@ class ArchitectureTest {
         assertEquals(
             emptyList(),
             violations("infrastructure") {
-                it.startsWith("org.springframework.web.bind") ||
+                // The clients of the sources call out with Spring's RestClient; nothing else of the web belongs here.
+                (it.startsWith("org.springframework.web") && !it.startsWith("org.springframework.web.client.")) ||
                     it.startsWith("com.eolentislabs.eolent.web")
             },
         )
