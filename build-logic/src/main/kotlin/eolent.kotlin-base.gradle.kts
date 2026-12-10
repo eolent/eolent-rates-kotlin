@@ -47,6 +47,9 @@ providers.gradleProperty("eolent.kernel").orNull?.let { nightly ->
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // The database of the tests that need one, one per run: -Peolent.db=postgres:18 (or mysql:9.7). A test setup
+    // refuses a value it does not know, so a database run never falls back silently.
+    systemProperty("eolent.db", providers.gradleProperty("eolent.db").getOrElse("postgres:18"))
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
