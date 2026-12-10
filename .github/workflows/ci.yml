@@ -25,7 +25,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       # Compiles with warnings as errors, runs the tests that need no database, ktlint and detekt. The tests that need a
       # database run in the data job below, one per database.
-      - run: ./gradlew build -x :rates:eolent-rates-infrastructure:test -x :rates:eolent-rates-api:test
+      - run: ./gradlew build -x :rates:eolent-rates-api:test
       - name: Licences of the published artifacts' runtime dependencies (ADR 0005 rule 4)
         run: ./gradlew checkLicense
       - name: Software bill of materials
@@ -46,4 +46,4 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
       - name: The tests that need a database (Docker, Testcontainers)
-        run: ./gradlew :rates:eolent-rates-infrastructure:test :rates:eolent-rates-api:test -Peolent.db=${{ matrix.database }}
+        run: ./gradlew :rates:eolent-rates-api:test -Peolent.db=${{ matrix.database }}

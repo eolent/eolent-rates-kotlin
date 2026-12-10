@@ -3,5 +3,62 @@
   "name": "rates",
   "version": "0.2.0-alpha.7",
   "displayName": "Rates",
-  "description": "Exchange rates of the Czech National Bank and the European Central Bank."
+  "description": "Exchange rates of the Czech National Bank and the European Central Bank, and the rate of a currency on a date (PRD docs/prd/rates.md in the hub).",
+  "permissions": [
+    { "name": "Rates.Rates", "displayName": "Exchange rates" },
+    { "name": "Rates.Rates.Read", "displayName": "Read exchange rates", "parent": "Rates.Rates" },
+    { "name": "Rates.Jobs", "displayName": "Rate loading" },
+    { "name": "Rates.Jobs.Run", "displayName": "Load rates by hand", "parent": "Rates.Jobs" }
+  ],
+  "entities": [{ "name": "ExchangeRate", "description": "One currency, one source, one publication date: the amount and the rate as published." }],
+  "operations": [
+    { "operationId": "ratesExchangeRatesList", "method": "GET", "path": "/api/v1/exchange-rates", "permission": "Rates.Rates.Read", "entity": "ExchangeRate" },
+    { "operationId": "ratesExchangeRatesOnDate", "method": "GET", "path": "/api/v1/exchange-rates/on/{date}", "permission": "Rates.Rates.Read", "entity": "ExchangeRate" }
+  ],
+  "settings": [
+    {
+      "name": "Rates.Sources",
+      "displayName": "Rate sources",
+      "description": "The sources the tenant uses, comma separated: cnb, ecb.",
+      "valueType": "string",
+      "scope": "tenant",
+      "default": "cnb"
+    },
+    {
+      "name": "Rates.Cnb.BaseAddress",
+      "displayName": "CNB address",
+      "description": "The base address of the Czech National Bank's daily list.",
+      "valueType": "string",
+      "scope": "global",
+      "default": "https://www.cnb.cz/en/financial-markets/foreign-exchange-market/central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing"
+    },
+    {
+      "name": "Rates.Ecb.BaseAddress",
+      "displayName": "ECB address",
+      "description": "The base address of the European Central Bank's reference rates.",
+      "valueType": "string",
+      "scope": "global",
+      "default": "https://www.ecb.europa.eu/stats/eurofxref"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "Rates.Cnb.Load",
+      "displayName": "Load the CNB rates",
+      "description": "On Czech working days after the publication.",
+      "schedule": { "cron": "0 15 * * 1-5", "timeZone": "Europe/Prague", "calendar": "workingDays:CZ" },
+      "tenancy": "perTenant",
+      "retry": { "maxAttempts": 8, "backoff": "PT15M" },
+      "runPermission": "Rates.Jobs.Run"
+    },
+    {
+      "name": "Rates.Ecb.Load",
+      "displayName": "Load the ECB rates",
+      "description": "On TARGET business days after the publication.",
+      "schedule": { "cron": "30 16 * * 1-5", "timeZone": "Europe/Berlin", "calendar": "targetDays" },
+      "tenancy": "perTenant",
+      "retry": { "maxAttempts": 8, "backoff": "PT15M" },
+      "runPermission": "Rates.Jobs.Run"
+    }
+  ]
 }

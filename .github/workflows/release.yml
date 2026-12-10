@@ -57,7 +57,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       # The database tests run in the CI workflow, which must be green on this commit (the publish job checks it).
       - name: Build, unit tests, licences
-        run: ./gradlew build checkLicense -x :rates:eolent-rates-infrastructure:test -x :rates:eolent-rates-api:test
+        run: ./gradlew build checkLicense -x :rates:eolent-rates-api:test
       - run: ./gradlew publishAllPublicationsToStagingRepository
       - name: Check the staged artifacts (files, checksums, POM metadata, versions, no database driver)
         run: python3 tools/release/check-publication.py build/staging-deploy "${{ steps.version.outputs.version }}"
