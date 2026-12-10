@@ -33,6 +33,12 @@ class ArchitectureTest {
     private val own = "com.eolentislabs.eolent.rates"
 
     @Test
+    fun `every layer the rules read is there`() {
+        // Without this a misspelled path would make every rule below pass on nothing.
+        assertEquals(emptyList(), layers.filterNot { File(root, "rates/eolent-rates-$it/build.gradle.kts").isFile })
+    }
+
+    @Test
     fun `every file declares the package of its layer`() {
         val wrong =
             layers.flatMap { layer ->
