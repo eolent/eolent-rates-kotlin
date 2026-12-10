@@ -1,0 +1,7 @@
+{
+  "manifestVersion": "0.2",
+  "name": "rates",
+  "version": "0.2.0-alpha.7",
+  "displayName": "Rates",
+  "description": "Exchange rates of the Czech National Bank and the European Central Bank."
+}
