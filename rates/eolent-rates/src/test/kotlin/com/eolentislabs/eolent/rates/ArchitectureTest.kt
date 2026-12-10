@@ -52,7 +52,14 @@ class ArchitectureTest {
     @Test
     fun `the domain imports no framework and no other layer`() {
         assertEquals(emptyList(), violations("domain") { it.startsWith("com.eolentislabs.") && !it.startsWith("$own.domain") })
-        assertEquals(emptyList(), violations("domain") { it.startsWith("org.") || it.startsWith("jakarta.") || it.startsWith("tools.") })
+        // org.w3c and org.xml are the XML classes of the JDK itself, which read the ECB's file.
+        val jdk = listOf("org.w3c.", "org.xml.")
+        assertEquals(
+            emptyList(),
+            violations("domain") { name ->
+                (name.startsWith("org.") && jdk.none { name.startsWith(it) }) || name.startsWith("jakarta.") || name.startsWith("tools.")
+            },
+        )
     }
 
     @Test
@@ -74,7 +81,8 @@ class ArchitectureTest {
         assertEquals(
             emptyList(),
             violations("infrastructure") {
-                it.startsWith("org.springframework.web") ||
+                // The clients of the sources call out with Spring's RestClient; nothing else of the web belongs here.
+                (it.startsWith("org.springframework.web") && !it.startsWith("org.springframework.web.client.")) ||
                     it.startsWith("com.eolentislabs.eolent.web")
             },
         )

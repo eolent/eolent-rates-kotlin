@@ -4,7 +4,7 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## What this repository is
 
-The Kotlin and Spring implementation of the **Rates** add-on module of Eolent (hub [ADR 0013](https://github.com/eolent/eolent/blob/main/docs/adr/0013-add-on-modules.md)), on PostgreSQL and MySQL. The specification lives in the hub, [eolent/eolent](https://github.com/eolent/eolent): the PRD `docs/prd/rates.md`, the ERD `docs/erd/rates.md`, the API conventions and the ADRs. When this code and the specification disagree, the specification wins, and the fix is a pull request in one of the two repositories, not a silent difference. The .NET implementation, [eolent-rates-dotnet](https://github.com/eolent/eolent-rates-dotnet), has the same operations, permissions, settings and jobs.
+The Kotlin and Spring implementation of the **Rates** add-on module of Eolent (hub [ADR 0013](https://github.com/eolent/eolent/blob/main/docs/adr/0013-add-on-modules.md)), on PostgreSQL and MySQL. The specification lives in the hub, [eolent/eolent](https://github.com/eolent/eolent): the PRD `docs/prd/rates.md`, the ERD `docs/erd/rates.md`, the API conventions and the ADRs. When this code and the specification disagree, the specification wins, and the fix is a pull request in one of the two repositories, not a silent difference. The .NET implementation, [eolent-rates-dotnet](https://github.com/eolent/eolent-rates-dotnet), has the same manifest, operations, permissions and OpenAPI contract: `ContractTest` compares them with copies of its files (`rates/eolent-rates-api/src/test/resources/dotnet`) at the commit in `dotnet-ref.txt`; the `dotnet copies` CI job, not the unit test, holds the copies to that commit.
 
 The kernel is **not** here: this repository uses the released `com.eolentislabs.eolent` artifacts from Maven Central (from [eolent-kotlin](https://github.com/eolent/eolent-kotlin)). Something the module needs from the kernel is a change in eolent-kotlin first, released, then taken here by raising `eolent-kernel` in `gradle/libs.versions.toml`.
 
@@ -18,6 +18,10 @@ rates/eolent-rates-domain, -contracts, -application, -infrastructure, -api, eole
 ```
 
 Layer rules (checked by `ArchitectureTest`): the domain and the contracts import no framework; the application layer imports no Spring, JPA, JDBC or web type (Jackson trees are allowed there on purpose: the kernel's audit change sets are computed from them); the infrastructure layer does not use the api layer; projects depend only inwards.
+
+## Tests
+
+Each test of a PRD requirement is tagged `@Trait("requirement", "L3")`; CI runs the hub's `scripts/requirements-check.mjs` at the commit in `hub-ref.txt`. The sources' answers are recorded files (`rates/eolent-rates-api/src/test/resources/recorded`): no test calls a bank.
 
 ## Versions
 
