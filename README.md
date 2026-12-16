@@ -44,4 +44,6 @@ JDK 25 and Docker (the database tests start PostgreSQL and MySQL with Testcontai
 ./gradlew :rates:eolent-rates-api:test -Peolent.live=true --tests '*LiveSourcesTest'
 ```
 
+The CNB check was last run by hand on 2026-12-15 against the real CNB: the list for that day (30 rows, EUR for 1 unit) was fetched and read by `CnbRateSource`. It covers fetching and reading a list only, not the scheduled job, the database or the API; the ECB source was not run that day, and CI never runs any of it. Run it again when a bank changes its file.
+
 Licence: Apache-2.0.
