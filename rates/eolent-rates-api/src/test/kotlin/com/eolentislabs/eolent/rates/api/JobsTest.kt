@@ -100,7 +100,7 @@ class JobsTest
                     registrations.filter { it.name.startsWith("Rates.") },
                     runs,
                     WorkingDayCalendars(calendars, HolidayOverrides.NONE),
-                    JobTargets(fixedTenantId = Principals.TENANT_A),
+                    JobTargets(builtInTenantId = Principals.TENANT_A),
                     clock,
                     executor = Executor { it.run() },
                 )
