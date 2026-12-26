@@ -101,6 +101,8 @@ jobs:
     env:
       HUB_REF: 18eb4fe838e0c8816ef6edd30c36539011ea6e55
     steps:
+      - name: HUB_REF is a full commit
+        run: '[[ "$HUB_REF" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
